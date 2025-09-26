@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Assistant with GROQ API</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            margin-top: 50px; 
+            background-color:#f0f0f0;
+        }
+        h1 {
+            color: #333;
+        }
+        #recordButton { 
+            font-size: 18px; 
+            padding: 10px 20px; 
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #recordButton:hover {
+            background-color: #45a049;
+        }
+        #recordButton:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        #response { 
+            margin-top: 20px; 
+            padding: 20px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>Voice Assistant with GROQ API</h1>
+    <button id="recordButton">Start Listening</button>
+    <div id="response"></div>
+    <audio id="audioPlayer" style="display:none;"></audio>
+
+    <script>
+        const recordButton = document.getElementById('recordButton');
+        const responseDiv = document.getElementById('response');
+        const audioPlayer = document.getElementById('audioPlayer');
+
+        recordButton.addEventListener('click', async () => {
+            try {
+                recordButton.disabled = true;
+                recordButton.textContent = 'Listening...';
+                responseDiv.textContent = 'Listening...';
+                
+                const response = await fetch('/voice', { method: 'POST' });
+                const data = await response.json();
+                
+                responseDiv.textContent = `Assistant: ${data.text}`;
+                audioPlayer.src = data.audio_url;
+                audioPlayer.play();
+            } catch (error) {
+                console.error('Error:', error);
+                responseDiv.textContent = 'An error occurred. Please try again.';
+            } finally {
+                recordButton.disabled = false;
+                recordButton.textContent = 'Start Listening';
+            }
+        });
+    </script>
+</body>
+</html>
